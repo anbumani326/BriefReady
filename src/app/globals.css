@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --confirmed: #15803d;
+  --unclear: #b45309;
+  --missing: #b91c1c;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Highlights in the original request */
+.hl {
+  border-radius: 4px;
+  padding: 1px 2px;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+.hl-confirmed {
+  background: #dcfce7;
+  border-bottom: 2px solid #16a34a;
+}
+.hl-unclear {
+  background: #fef3c7;
+  border-bottom: 2px solid #d97706;
+}
+.hl:focus-visible,
+.hl-active {
+  outline: none;
+  box-shadow: 0 0 0 3px #6366f1;
+}
+
+.flash {
+  animation: flash 1.2s ease;
+}
+@keyframes flash {
+  0% {
+    box-shadow: 0 0 0 4px #818cf8;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
