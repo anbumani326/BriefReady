@@ -5,11 +5,17 @@ import { AnalyzeRequestSchema } from "@/lib/schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// The AI may use up to 25 seconds before the rules take over.
+export const maxDuration = 30;
 
 // Best-effort rate limit: 20 requests per minute per IP (per server instance).
 const hits = new Map<string, number[]>();
 function rateLimited(ip: string): boolean {
   const now = Date.now();
+  // Forget visitors who have been quiet for a minute, so the list cannot grow forever.
+  if (hits.size > 500) {
+    for (const [key, times] of hits) if (now - times[times.length - 1] > 60_000) hits.delete(key);
+  }
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
   recent.push(now);
   hits.set(ip, recent);

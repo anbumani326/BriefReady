@@ -1,21 +1,57 @@
 @import "tailwindcss";
 
-:root {
-  --confirmed: #15803d;
-  --unclear: #b45309;
-  --missing: #b91c1c;
-}
-
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Highlights in the original request */
-.hl {
+/* One clear focus ring for everything the keyboard can reach. */
+:focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 2px;
+}
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+[role="tab"]:focus-visible {
+  outline-offset: -3px;
+}
+
+/* iPhones zoom the whole page when a smaller text box is tapped. */
+@media (max-width: 640px) {
+  textarea,
+  input[type="text"] {
+    font-size: 16px;
+  }
+}
+
+/* Highlights in the original request: colour, line style and icon all differ. */
+.hl,
+.hl-key {
   border-radius: 4px;
-  padding: 1px 2px;
+  padding: 1px 3px;
+}
+.hl {
   cursor: pointer;
   transition: box-shadow 0.15s ease;
+}
+.hl:hover {
+  filter: brightness(0.95);
+}
+/* The \2060 character keeps the icon on the same line as its word. */
+.hl-start::before {
+  margin-right: 2px;
+  font-size: 0.75em;
+  font-weight: 700;
+}
+.hl-confirmed.hl-start::before {
+  content: "✓\2060";
+  content: "✓\2060" / "";
+  color: #166534;
+}
+.hl-unclear.hl-start::before {
+  content: "?\2060";
+  content: "?\2060" / "";
+  color: #78350f;
 }
 .hl-confirmed {
   background: #dcfce7;
@@ -23,16 +59,17 @@ body {
 }
 .hl-unclear {
   background: #fef3c7;
-  border-bottom: 2px solid #d97706;
+  border-bottom: 2px dashed #b45309;
 }
-.hl:focus-visible,
 .hl-active {
-  outline: none;
-  box-shadow: 0 0 0 3px #6366f1;
+  box-shadow: 0 0 0 2px #6366f1;
 }
 
-.flash {
-  animation: flash 1.2s ease;
+@media (prefers-reduced-motion: no-preference) {
+  .flash {
+    border-radius: 6px;
+    animation: flash 1.2s ease;
+  }
 }
 @keyframes flash {
   0% {

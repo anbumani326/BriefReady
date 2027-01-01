@@ -73,21 +73,41 @@ export function CopyButton({
   primary?: boolean;
 }) {
   const [state, setState] = useState<"idle" | "done" | "fail">("idle");
+  const [manual, setManual] = useState<string | null>(null);
   return (
+    <>
     <button
       type="button"
       onClick={async () => {
-        const ok = await copyText(getText());
+        const text = getText();
+        const ok = await copyText(text);
+        setManual(ok ? null : text);
         setState(ok ? "done" : "fail");
         setTimeout(() => setState("idle"), 1800);
       }}
       className={
         primary
-          ? "rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          ? "rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
           : "rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
       }
     >
       {state === "done" ? "Copied ✓" : state === "fail" ? "Copy failed" : label}
     </button>
+    <span role="status" className="sr-only">
+      {state === "done" ? "Copied to the clipboard" : ""}
+    </span>
+    {manual !== null && (
+      <label role="alert" className="block w-full text-sm text-slate-800">
+        Your browser blocked copying. Click the text, then copy it yourself (Ctrl+C or Cmd+C):
+        <textarea
+          readOnly
+          value={manual}
+          rows={6}
+          onFocus={(e) => e.target.select()}
+          className="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
+        />
+      </label>
+    )}
+    </>
   );
 }

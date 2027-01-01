@@ -72,7 +72,7 @@ export default function BriefEditor({
                   <button
                     type="button"
                     onClick={() => revertField(i)}
-                    className="text-xs font-medium text-indigo-700 underline-offset-2 hover:underline"
+                    className="py-1 text-xs font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
                   >
                     Undo my edit
                   </button>
@@ -83,7 +83,7 @@ export default function BriefEditor({
                 value={um(f.value)}
                 onChange={(e) => updateField(i, e.target.value)}
                 rows={Math.min(4, Math.max(1, Math.ceil(f.value.length / 60)))}
-                className={`w-full resize-y rounded-md border px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none ${
+                className={`field-sizing-content w-full resize-y rounded-md border px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none ${
                   f.value === "To be confirmed" ? "border-red-200 bg-red-50/40 italic text-red-900" : "border-slate-300"
                 }`}
               />
@@ -112,9 +112,9 @@ export default function BriefEditor({
               <input
                 type="checkbox"
                 checked={c.done}
-                aria-label={`Done: ${c.text}`}
+                aria-label={`Done: ${um(c.text)}`}
                 onChange={(e) => setChecklist(checklist.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)))}
-                className="h-4 w-4 accent-indigo-600"
+                className="h-6 w-6 shrink-0 accent-indigo-600"
               />
               <input
                 type="text"
@@ -124,15 +124,15 @@ export default function BriefEditor({
                   setChecklist(checklist.map((x, j) => (j === i ? { ...x, text: e.target.value, origin: "user" } : x)))
                 }
                 className={`min-w-0 flex-1 rounded border-0 bg-transparent px-1 py-0.5 text-sm focus:ring-2 focus:ring-indigo-200 focus:outline-none ${
-                  c.done ? "text-slate-400 line-through" : "text-slate-800"
+                  c.done ? "text-slate-500 line-through" : "text-slate-800"
                 }`}
               />
               <OriginBadge origin={c.origin} />
               <button
                 type="button"
-                aria-label={`Remove ${c.text}`}
+                aria-label={`Remove ${um(c.text)}`}
                 onClick={() => setChecklist(checklist.filter((_, j) => j !== i))}
-                className="rounded px-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="h-8 w-8 shrink-0 rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               >
                 ✕
               </button>
@@ -155,7 +155,7 @@ export default function BriefEditor({
             onChange={(e) => setNewItem(e.target.value)}
             placeholder="Add a checklist item"
             aria-label="New checklist item"
-            className="min-w-0 flex-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+            className="min-w-0 flex-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
           />
           <button type="submit" className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-700">
             Add

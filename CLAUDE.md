@@ -16,8 +16,14 @@ Nothing reaches the brief unless it is Confirmed, and nothing is Confirmed unles
 ## Where things live
 - Decisions and risk tiers: `src/lib/decisionMap.ts`
 - Rules pre-scan (vague words, hedges, clear facts): `src/lib/rules.ts`
+- Reading words in context (negations, questions, is this amount the budget?): `src/lib/context.ts`
+- Page lists: `src/lib/pageList.ts`
+- Realistic invented requests with expected answers: `tests/requests.ts`
 - Question templates and ranking: `src/lib/questions.ts`
+- Asking the server, the 30-second limit and browser fallback: `src/lib/requestAnalysis.ts`
+- Saved session (checked before use): `src/lib/session.ts`
 - UI: `src/components/*`
+- Title, icons and link preview: `src/app/layout.tsx` and the image files beside it
 
 ## Round 3 improvements (named in Round 2)
 1. Client reply loop with change history

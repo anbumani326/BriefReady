@@ -52,24 +52,25 @@ export default function QuestionsPanel({
                 Lower priority (not selected by default)
               </p>
             )}
-            <div className={`rounded-lg border bg-white p-3 ${q.included ? "border-slate-200" : "border-dashed border-slate-300 opacity-70"}`}>
-              <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            <div className={`rounded-lg border bg-white p-3 ${q.included ? "border-slate-200" : "border-dashed border-slate-400"}`}>
+              <label className="mb-1.5 flex cursor-pointer flex-wrap items-center gap-2">
                 <input
                   type="checkbox"
                   checked={q.included}
                   onChange={(e) => update(i, { included: e.target.checked })}
-                  aria-label="Include this question"
-                  className="h-4 w-4 accent-indigo-600"
+                  aria-label={`Include question ${i + 1}`}
+                  className="h-6 w-6 accent-indigo-600"
                 />
-                <span className="text-xs font-semibold text-slate-500">#{i + 1}</span>
+                <span className="text-xs font-semibold text-slate-600">#{i + 1}</span>
                 <TierBadge tier={q.tier} />
-              </div>
+                {!q.included && <span className="text-xs text-slate-600">Not included</span>}
+              </label>
               <textarea
                 value={um(q.text)}
                 onChange={(e) => update(i, { text: e.target.value })}
                 rows={2}
                 aria-label={`Question ${i + 1}`}
-                className="w-full resize-y rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                className="field-sizing-content min-h-14 w-full resize-y rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
               />
               {q.options && q.options.length > 0 && (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">

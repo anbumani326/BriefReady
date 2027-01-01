@@ -9,7 +9,8 @@
 //        -> brief (from Confirmed only), checklist, questions, readiness
 
 import { DECISIONS, type DecisionId } from "./decisionMap";
-import { applyHedges, extractByRules, negated, vagueTermIn } from "./rules";
+import { judgeAmount, maybeNegatedList, negated } from "./context";
+import { applyHedges, extractByRules, vagueTermIn } from "./rules";
 import { buildQuestions } from "./questions";
 import { locateQuote, numbersSupported, summarySupport } from "./verify";
 import type {
@@ -60,9 +61,12 @@ export function verifyCandidates(text: string, candidates: Candidate[]): { point
       if (vague) {
         label = "Unclear";
         note = `Contains vague wording ("${vague}")`;
-      } else if (negated(text, loc.start)) {
+      } else if (negated(text, loc.start, loc.end) || maybeNegatedList(text, loc.start, loc.end)) {
         label = "Unclear";
         note = "The client may be saying this is not needed";
+      } else if (c.decision === "budget" && judgeAmount(text, loc.start, loc.end) !== "Confirmed") {
+        label = "Unclear";
+        note = "An amount, but not clearly the budget";
       }
     }
 
@@ -160,12 +164,17 @@ function uniq(values: string[]): string[] {
   });
 }
 
+/** "law firm" -> "Law firm", but leave "iOS" alone. */
+function startWithCapital(s: string): string {
+  return /^[a-z](?![A-Z])/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
 /** The brief is built by code from Confirmed points only. */
 export function buildBrief(decisions: DecisionStatus[]): BriefField[] {
   return decisions.map((d) => {
     const confirmed = d.points.filter((p) => p.label === "Confirmed");
     if (confirmed.length) {
-      const values = uniq(confirmed.map((p) => p.value.replace(/^(Page|Budget|Platform|Maintenance|Feature):\s*/i, "")));
+      const values = uniq(confirmed.map((p) => p.value.replace(/^(Page|Budget|Platform|Maintenance|Feature|Client's business):\s*/i, "")).map(startWithCapital));
       return {
         decision: d.id,
         title: d.title,

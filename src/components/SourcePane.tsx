@@ -50,7 +50,9 @@ export default function SourcePane({
           const chunk = unmask(text.slice(s.start, s.end), maskMap);
           if (s.points.length === 0) return <span key={s.start}>{chunk}</span>;
           const unclear = s.points.some((p) => p.label === "Unclear");
-          const ids = s.points.map((p) => p.id);
+          // The unclear reading decides the colour, so it is also the one a click opens.
+          const ids = [...s.points].sort((a, b) => Number(b.label === "Unclear") - Number(a.label === "Unclear")).map((p) => p.id);
+          const starts = s.points.some((p) => p.start === s.start);
           const active = activeId !== null && ids.includes(activeId);
           const title = s.points.map((p) => `${p.label}: ${unmask(p.value, maskMap)}`).join("\n");
           return (
@@ -68,19 +70,19 @@ export default function SourcePane({
                   onSelect(ids[0]);
                 }
               }}
-              className={`hl ${unclear ? "hl-unclear" : "hl-confirmed"} ${active ? "hl-active" : ""} text-inherit`}
+              className={`hl ${unclear ? "hl-unclear" : "hl-confirmed"} ${starts ? "hl-start" : ""} ${active ? "hl-active" : ""} text-inherit`}
             >
               {chunk}
             </mark>
           );
         })}
       </p>
-      <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-600">
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-600">
         <span className="inline-flex items-center gap-1.5">
-          <span className="hl hl-confirmed">✓ green</span> Confirmed: the client said it clearly
+          <span className="hl-key hl-confirmed hl-start">Confirmed</span> the client said it clearly
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="hl hl-unclear">? amber</span> Unclear: vague or hedged wording
+          <span className="hl-key hl-unclear hl-start">Unclear</span> vague or hedged wording
         </span>
       </div>
     </div>

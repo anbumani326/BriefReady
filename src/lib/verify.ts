@@ -11,6 +11,26 @@ export interface Located {
   text: string;
 }
 
+/** What the privacy mask puts in place of an email, phone number or link. */
+const PLACEHOLDER = /\[(?:EMAIL|PHONE|LINK)_\d+\]/g;
+
+/**
+ * A placeholder counts only as a whole. Returns the range widened to cover the
+ * placeholders it touches, or null if the quote only matched a piece of one:
+ * "email" inside "[EMAIL_1]" is our word, not the client's.
+ */
+function wholePlaceholders(source: string, q: string, start: number, end: number): [number, number] | null {
+  for (const m of source.matchAll(PLACEHOLDER)) {
+    const from = m.index;
+    const to = from + m[0].length;
+    if (from >= end || to <= start) continue;
+    if (!q.includes(m[0].slice(1, -1).toLowerCase())) return null;
+    start = Math.min(start, from);
+    end = Math.max(end, to);
+  }
+  return [start, end];
+}
+
 /**
  * Find `quote` in `source`. Matching ignores case, curly quotes, dashes and
  * repeated spaces. Returns positions in the ORIGINAL source string.
@@ -26,13 +46,14 @@ export function locateQuote(source: string, quote: string, used: Array<[number, 
   while (from <= norm.length) {
     const idx = norm.indexOf(q, from);
     if (idx === -1) break;
-    const start = map[idx];
-    const end = map[idx + q.length - 1] + 1;
+    from = idx + 1;
+    const range = wholePlaceholders(source, q, map[idx], map[idx + q.length - 1] + 1);
+    if (!range) continue;
+    const [start, end] = range;
     const loc = { start, end, text: source.slice(start, end) };
     if (!first) first = loc;
     const overlapsUsed = used.some(([s, e]) => start < e && s < end);
     if (!overlapsUsed) return loc;
-    from = idx + 1;
   }
   return first;
 }
